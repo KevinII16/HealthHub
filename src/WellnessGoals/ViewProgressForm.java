@@ -20,64 +20,74 @@ public class ViewProgressForm extends javax.swing.JFrame {
         loadGoals();
         
     }
-    private void loadGoals() {
-       
+    
+private void loadGoals() {
+
     ArrayList<Goal> goals = SetGoalsForm.getGoals();
 
     if (goals.size() > 0) {
         lblGoal1.setText(goals.get(0).getGoalName());
-        int progress1 = calculateProgress(goals.get(0));
-        progressBarGoal1.setValue(progress1);
-        lblGoal1Percentage.setText(progress1 + "% completed");
+
+        Progress progress1 = calculateProgress(goals.get(0));
+        progressBarGoal1.setValue(progress1.getPercentage());
+        lblGoal1Percentage.setText(progress1.getPercentage() + "% completed");
+
     } else {
         lblGoal1.setText("No goal added");
         progressBarGoal1.setValue(0);
         lblGoal1Percentage.setText("0% completed");
     }
+
     if (goals.size() > 1) {
         lblGoal2.setText(goals.get(1).getGoalName());
-        int progress2 = calculateProgress(goals.get(1));
-        progressBarGoal2.setValue(progress2);
-        lblGoal2Percentage.setText(progress2 + "% completed");
+
+        Progress progress2 = calculateProgress(goals.get(1));
+        progressBarGoal2.setValue(progress2.getPercentage());
+        lblGoal2Percentage.setText(progress2.getPercentage() + "% completed");
+
     } else {
         lblGoal2.setText("No goal added");
         progressBarGoal2.setValue(0);
         lblGoal2Percentage.setText("0% completed");
     }
 
+
+
 }
-    private int calculateProgress(Goal goal) {
+   
+    private Progress calculateProgress(Goal goal) {
+
         ArrayList<Habit> habits = LogHabitsForm.getHabits();
-        String goalName = goal.getGoalName().toLowerCase();
+
         String target = goal.getDailyTarget().toLowerCase();
-        java.util.regex.Matcher targetMatcher =java.util.regex.Pattern.compile("\\d+").matcher(target);
-        if (!targetMatcher.find()) {
-            return 0;
-        }
-        int dailyTarget = Integer.parseInt(targetMatcher.group());
-        if (dailyTarget <= 0) {
-            return 0;
-        }
-        String unit = target.replaceAll("\\d+", "").trim();
+        String[] targetParts = target.split(" ");
+
+        int dailyTarget = Integer.parseInt(targetParts[0]);
+        String unit = targetParts[1];
+
         int totalLogged = 0;
+
+        String today = new java.text.SimpleDateFormat("dd/MM/yyyy")
+                .format(new java.util.Date());
+
         for (Habit habit : habits) {
-            String today = new java.text.SimpleDateFormat("dd/MM/yyyy")
-        .format(new java.util.Date());
-        if (habit.getHabitName().trim().equalsIgnoreCase(goal.getGoalName().trim()) && habit.getDate().trim().equals(today)) {
-                String duration = habit.getDuration().toLowerCase();
-                java.util.regex.Matcher durationMatcher = java.util.regex.Pattern.compile("\\d+").matcher(duration);
-                if (durationMatcher.find()) {
-                    int amount = Integer.parseInt(durationMatcher.group());
-                    String habitUnit = duration.replaceAll("\\d+", "").trim();
-                    if (habitUnit.equals(unit)) {
-                        totalLogged += amount;
-                    }
+
+            if (habit.getHabitName().trim().equalsIgnoreCase(goal.getGoalName().trim()) && habit.getDate().trim().equals(today)) {
+                String[] durationParts = habit.getDuration().toLowerCase().split(" ");
+                int amount = Integer.parseInt(durationParts[0]);
+                String habitUnit = durationParts[1];
+
+                if (habitUnit.equals(unit)) {
+                    totalLogged += amount;
                 }
             }
         }
-        int percentage = (int) Math.round((totalLogged * 100.0) / dailyTarget);
-        return Math.min(percentage, 100);
+    
+
+    return new Progress(goal.getGoalName(), dailyTarget, totalLogged);
 }
+
+
 
     /** This method is called from within the constructor to
      * initialize the form.
