@@ -4,7 +4,8 @@
  */
 
 package WellnessGoals;
-
+import java.util.ArrayList;
+import javax.swing.JOptionPane;
 /**
  *
  * @author kevinalabi
@@ -16,7 +17,67 @@ public class ViewProgressForm extends javax.swing.JFrame {
     /** Creates new form ViewProgressForm */
     public ViewProgressForm() {
         initComponents();
+        loadGoals();
+        
     }
+    private void loadGoals() {
+       
+    ArrayList<Goal> goals = SetGoalsForm.getGoals();
+
+    if (goals.size() > 0) {
+        lblGoal1.setText(goals.get(0).getGoalName());
+        int progress1 = calculateProgress(goals.get(0));
+        progressBarGoal1.setValue(progress1);
+        lblGoal1Percentage.setText(progress1 + "% completed");
+    } else {
+        lblGoal1.setText("No goal added");
+        progressBarGoal1.setValue(0);
+        lblGoal1Percentage.setText("0% completed");
+    }
+    if (goals.size() > 1) {
+        lblGoal2.setText(goals.get(1).getGoalName());
+        int progress2 = calculateProgress(goals.get(1));
+        progressBarGoal2.setValue(progress2);
+        lblGoal2Percentage.setText(progress2 + "% completed");
+    } else {
+        lblGoal2.setText("No goal added");
+        progressBarGoal2.setValue(0);
+        lblGoal2Percentage.setText("0% completed");
+    }
+
+}
+    private int calculateProgress(Goal goal) {
+        ArrayList<Habit> habits = LogHabitsForm.getHabits();
+        String goalName = goal.getGoalName().toLowerCase();
+        String target = goal.getDailyTarget().toLowerCase();
+        java.util.regex.Matcher targetMatcher =java.util.regex.Pattern.compile("\\d+").matcher(target);
+        if (!targetMatcher.find()) {
+            return 0;
+        }
+        int dailyTarget = Integer.parseInt(targetMatcher.group());
+        if (dailyTarget <= 0) {
+            return 0;
+        }
+        String unit = target.replaceAll("\\d+", "").trim();
+        int totalLogged = 0;
+        for (Habit habit : habits) {
+            String today = new java.text.SimpleDateFormat("dd/MM/yyyy")
+        .format(new java.util.Date());
+        if (habit.getHabitName().trim().equalsIgnoreCase(goal.getGoalName().trim()) && habit.getDate().trim().equals(today)) {
+                String duration = habit.getDuration().toLowerCase();
+                java.util.regex.Matcher durationMatcher = java.util.regex.Pattern.compile("\\d+").matcher(duration);
+                if (durationMatcher.find()) {
+                    int amount = Integer.parseInt(durationMatcher.group());
+                    String habitUnit = duration.replaceAll("\\d+", "").trim();
+                    if (habitUnit.equals(unit)) {
+                        totalLogged += amount;
+                    }
+                }
+            }
+        }
+        int percentage = (int) Math.round((totalLogged * 100.0) / dailyTarget);
+        return Math.min(percentage, 100);
+}
 
     /** This method is called from within the constructor to
      * initialize the form.
@@ -29,32 +90,32 @@ public class ViewProgressForm extends javax.swing.JFrame {
 
         jProgressBar2 = new javax.swing.JProgressBar();
         jLabel1 = new javax.swing.JLabel();
-        jLabel2 = new javax.swing.JLabel();
-        jProgressBar1 = new javax.swing.JProgressBar();
-        jLabel3 = new javax.swing.JLabel();
-        jProgressBar3 = new javax.swing.JProgressBar();
-        jButton1 = new javax.swing.JButton();
-        jLabel4 = new javax.swing.JLabel();
-        jLabel5 = new javax.swing.JLabel();
+        lblGoal1 = new javax.swing.JLabel();
+        progressBarGoal1 = new javax.swing.JProgressBar();
+        lblGoal2 = new javax.swing.JLabel();
+        progressBarGoal2 = new javax.swing.JProgressBar();
+        btnBack = new javax.swing.JButton();
+        lblGoal1Percentage = new javax.swing.JLabel();
+        lblGoal2Percentage = new javax.swing.JLabel();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
 
         jLabel1.setText("HealthHub | View Progress");
 
-        jLabel2.setText("Goal 1");
+        lblGoal1.setText("Goal 1");
 
-        jLabel3.setText("Goal 2");
+        lblGoal2.setText("Goal 2");
 
-        jButton1.setText("Back to Wellness Goals");
-        jButton1.addActionListener(new java.awt.event.ActionListener() {
+        btnBack.setText("Back to Wellness Goals");
+        btnBack.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
-                jButton1ActionPerformed(evt);
+                btnBackActionPerformed(evt);
             }
         });
 
-        jLabel4.setText("0% completed");
+        lblGoal1Percentage.setText("0% completed");
 
-        jLabel5.setText("0% completed");
+        lblGoal2Percentage.setText("0% completed");
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
@@ -62,7 +123,7 @@ public class ViewProgressForm extends javax.swing.JFrame {
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
                 .addGap(0, 0, Short.MAX_VALUE)
-                .addComponent(jButton1)
+                .addComponent(btnBack)
                 .addGap(108, 108, 108))
             .addGroup(layout.createSequentialGroup()
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -72,13 +133,13 @@ public class ViewProgressForm extends javax.swing.JFrame {
                     .addGroup(layout.createSequentialGroup()
                         .addGap(17, 17, 17)
                         .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addComponent(jLabel4)
+                            .addComponent(lblGoal1Percentage)
                             .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                                .addComponent(jLabel2)
-                                .addComponent(jProgressBar1, javax.swing.GroupLayout.DEFAULT_SIZE, 200, Short.MAX_VALUE)
-                                .addComponent(jLabel3)
-                                .addComponent(jProgressBar3, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
-                            .addComponent(jLabel5))))
+                                .addComponent(lblGoal1)
+                                .addComponent(progressBarGoal1, javax.swing.GroupLayout.DEFAULT_SIZE, 200, Short.MAX_VALUE)
+                                .addComponent(lblGoal2)
+                                .addComponent(progressBarGoal2, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                            .addComponent(lblGoal2Percentage))))
                 .addContainerGap(122, Short.MAX_VALUE))
         );
         layout.setVerticalGroup(
@@ -87,31 +148,31 @@ public class ViewProgressForm extends javax.swing.JFrame {
                 .addContainerGap()
                 .addComponent(jLabel1)
                 .addGap(18, 18, 18)
-                .addComponent(jLabel2)
+                .addComponent(lblGoal1)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(jProgressBar1, javax.swing.GroupLayout.PREFERRED_SIZE, 15, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(progressBarGoal1, javax.swing.GroupLayout.PREFERRED_SIZE, 15, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                .addComponent(jLabel4, javax.swing.GroupLayout.PREFERRED_SIZE, 17, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(lblGoal1Percentage, javax.swing.GroupLayout.PREFERRED_SIZE, 17, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(21, 21, 21)
-                .addComponent(jLabel3)
+                .addComponent(lblGoal2)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(jProgressBar3, javax.swing.GroupLayout.PREFERRED_SIZE, 15, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(progressBarGoal2, javax.swing.GroupLayout.PREFERRED_SIZE, 15, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                .addComponent(jLabel5)
+                .addComponent(lblGoal2Percentage)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 63, Short.MAX_VALUE)
-                .addComponent(jButton1)
+                .addComponent(btnBack)
                 .addGap(18, 18, 18))
         );
 
         pack();
     }// </editor-fold>//GEN-END:initComponents
 
-    private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
+    private void btnBackActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnBackActionPerformed
         // TODO add your handling code here:
         wellnessgoalsmenu menu = new wellnessgoalsmenu();
         menu.setVisible(true);
         this.dispose();
-    }//GEN-LAST:event_jButton1ActionPerformed
+    }//GEN-LAST:event_btnBackActionPerformed
 
     /**
      * @param args the command line arguments
@@ -139,15 +200,15 @@ public class ViewProgressForm extends javax.swing.JFrame {
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
-    private javax.swing.JButton jButton1;
+    private javax.swing.JButton btnBack;
     private javax.swing.JLabel jLabel1;
-    private javax.swing.JLabel jLabel2;
-    private javax.swing.JLabel jLabel3;
-    private javax.swing.JLabel jLabel4;
-    private javax.swing.JLabel jLabel5;
-    private javax.swing.JProgressBar jProgressBar1;
     private javax.swing.JProgressBar jProgressBar2;
-    private javax.swing.JProgressBar jProgressBar3;
+    private javax.swing.JLabel lblGoal1;
+    private javax.swing.JLabel lblGoal1Percentage;
+    private javax.swing.JLabel lblGoal2;
+    private javax.swing.JLabel lblGoal2Percentage;
+    private javax.swing.JProgressBar progressBarGoal1;
+    private javax.swing.JProgressBar progressBarGoal2;
     // End of variables declaration//GEN-END:variables
 
 }

@@ -10,7 +10,7 @@ import javax.swing.table.DefaultTableModel;
  * @author kevinalabi
  */
 public class SetGoalsForm extends javax.swing.JFrame {
-    private ArrayList<Goal> goals = new ArrayList<>();
+    private static ArrayList<Goal> goals = new ArrayList<>();
     private ArrayList<Goal> displayedGoals = new ArrayList<>();
     private void updateGoalsTable() {
     DefaultTableModel model =
@@ -37,6 +37,12 @@ public class SetGoalsForm extends javax.swing.JFrame {
         initComponents();
         updateGoalsTable();
     }
+    
+    public static ArrayList<Goal> getGoals() {
+        
+        return goals;
+}
+    
 
     /**
      * This method is called from within the constructor to initialize the form.
