@@ -368,10 +368,13 @@ private void loadHabitsFromFile() {
         habits.add(newHabit);
         saveHabitsToFile();
         updateHabitsTable();
-        JOptionPane.showMessageDialog(this,"Habit saved successfully!");
-    clearHabitFields();
+        JOptionPane.showMessageDialog(this, "Habit saved successfully!\n"+ getActivityDescription(newHabit));
+        clearHabitFields();
     }//GEN-LAST:event_btnSaveHabitActionPerformed
-
+    private String getActivityDescription(WellnessActivity activity) {
+    return activity.getActivityType() + ": "
+            + activity.getActivityName();
+}
     private void btnSearchHabitActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSearchHabitActionPerformed
         // TODO add your handling code here:
         String searchText = txtSearchHabit.getText().trim().toLowerCase();
