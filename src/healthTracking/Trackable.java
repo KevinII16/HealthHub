@@ -6,7 +6,7 @@ package healthTracking;
 
 /**
  *
- * @author savio
+ * @author Savio Miano
  */
 public interface Trackable {
     String getSummary();

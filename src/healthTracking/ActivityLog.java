@@ -6,7 +6,7 @@ package healthTracking;
 
 /**
  *
- * @author savio
+ * @author Savio Miano
  */
 public class ActivityLog extends HealthRecord {
     private String activityType;

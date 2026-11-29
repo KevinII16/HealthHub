@@ -6,7 +6,7 @@ package healthTracking;
 
 /**
  *
- * @author savio
+ * @author Savio MIANO
  */
 public class VitalsRecord extends HealthRecord {
     private double weight;
