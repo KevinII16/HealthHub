@@ -6,7 +6,7 @@ package healthTracking;
 
 /**
  *
- * @author savio
+ * @author Savio Miano
  */
 public class HealthTrackingMenu extends javax.swing.JFrame {
     
