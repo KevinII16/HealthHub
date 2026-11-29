@@ -17,6 +17,7 @@ public class ViewProgressForm extends javax.swing.JFrame {
     /** Creates new form ViewProgressForm */
     public ViewProgressForm() {
         initComponents();
+        setLocationRelativeTo(null);
         loadGoals();
         
     }
