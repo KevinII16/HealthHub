@@ -8,7 +8,7 @@ import java.util.ArrayList;
 import javax.swing.JOptionPane;
 /**
  *
- * @author kevinalabi
+ * @author Kevin Alabi
  */
 public class ViewProgressForm extends javax.swing.JFrame {
 

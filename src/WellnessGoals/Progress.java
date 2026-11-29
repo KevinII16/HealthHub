@@ -6,7 +6,7 @@ package WellnessGoals;
 
 /**
  *
- * @author kevinalabi
+ * @author Kevin Alabi
  */
 public class Progress {
     private String goalName;

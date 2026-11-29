@@ -6,7 +6,7 @@ package WellnessGoals;
 
 /**
  *
- * @author kevinalabi
+ * @author Kevin Alabi
  */
 public abstract class WellnessActivity {
 

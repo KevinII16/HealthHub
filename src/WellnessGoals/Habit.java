@@ -7,7 +7,7 @@ import healthTracking.Trackable;
 
 /**
  *
- * @author kevinalabi
+ * @author Kevin Alabi
  */
 public class Habit extends WellnessActivity implements Trackable {
 

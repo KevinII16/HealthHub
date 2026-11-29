@@ -7,7 +7,7 @@ package WellnessGoals;
 
 /**
  *
- * @author kevinalabi
+ * @author Kevin Alabi
  */
 
 public class Goal {

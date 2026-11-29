@@ -14,7 +14,7 @@ import java.io.IOException;
 
 /**
  *
- * @author kevinalabi
+ * @author Kevin Alabi
  */
 public class LogHabitsForm extends javax.swing.JFrame {
     private static final ArrayList<Habit> habits = new ArrayList<>();

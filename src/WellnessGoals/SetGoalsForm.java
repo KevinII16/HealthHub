@@ -13,7 +13,7 @@ import java.io.IOException;
 import java.io.File;
 /**
  *
- * @author kevinalabi
+ * @author Kevin Alabi
  */
 public class SetGoalsForm extends javax.swing.JFrame {
     private static ArrayList<Goal> goals = new ArrayList<>();
@@ -317,22 +317,15 @@ private void saveGoalsToFile() {
         String goalName = txtGoalName.getText().trim();
         String dailyTarget = txtDailyTarget.getText().trim();
         String deadline = txtDeadline.getText().trim();
-
-
     if (goalName.isEmpty() || dailyTarget.isEmpty() || deadline.isEmpty()) {
-
         javax.swing.JOptionPane.showMessageDialog(this, "Please fill in all fields.","Missing Information",
             javax.swing.JOptionPane.WARNING_MESSAGE);
     } else {
-
-        
         Goal newGoal = new Goal(goalName, dailyTarget, deadline);
-
         // Add the goal to the ArrayList
         goals.add(newGoal);
         saveGoalsToFile();
         updateGoalsTable();
-
         javax.swing.JOptionPane.showMessageDialog(this, "Goal saved successfully!","Success",javax.swing.JOptionPane.INFORMATION_MESSAGE);
         txtGoalName.setText("");
         txtDailyTarget.setText("");
