@@ -11,7 +11,7 @@ import javax.swing.JOptionPane;
  * @author kevinalabi
  */
 public class LogHabitsForm extends javax.swing.JFrame {
-    private ArrayList<Habit> habits = new ArrayList<>();
+    private static final ArrayList<Habit> habits = new ArrayList<>();
     
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(LogHabitsForm.class.getName());
 
@@ -20,6 +20,10 @@ public class LogHabitsForm extends javax.swing.JFrame {
      */
     public LogHabitsForm() {
         initComponents();
+    }
+
+    public static ArrayList<Habit> getHabits() {
+        return habits;
     }
 
     /**
