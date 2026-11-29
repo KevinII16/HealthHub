@@ -5,6 +5,12 @@
 package WellnessGoals;
 import java.util.ArrayList;
 import javax.swing.table.DefaultTableModel;
+import java.io.BufferedReader;
+import java.io.BufferedWriter;
+import java.io.FileReader;
+import java.io.FileWriter;
+import java.io.IOException;
+import java.io.File;
 /**
  *
  * @author kevinalabi
@@ -12,36 +18,76 @@ import javax.swing.table.DefaultTableModel;
 public class SetGoalsForm extends javax.swing.JFrame {
     private static ArrayList<Goal> goals = new ArrayList<>();
     private ArrayList<Goal> displayedGoals = new ArrayList<>();
+    private final String fileName = "goals.txt";
+    
+    
+    
     private void updateGoalsTable() {
-    DefaultTableModel model =
-        (DefaultTableModel) jTable1.getModel();
-    model.setRowCount(0);
-    displayedGoals.clear();
-    for (Goal goal : goals) {
-        displayedGoals.add(goal);
-        model.addRow(new Object[]{
-            goal.getGoalName(),
-            goal.getDailyTarget(),
-            goal.getDeadline(),
-            "In Progress"
-        });
+        DefaultTableModel model =(DefaultTableModel) jTable1.getModel();
+        model.setRowCount(0);
+        displayedGoals.clear();
+        for (Goal goal : goals) {
+            displayedGoals.add(goal);
+            model.addRow(new Object[]{
+                goal.getGoalName(),
+                goal.getDailyTarget(),
+                goal.getDeadline(),
+                "In Progress"
+            });
+        }
     }
-}
     
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(SetGoalsForm.class.getName());
-
     /**
      * Creates new form SetGoalsForm
      */
     public SetGoalsForm() {
         initComponents();
+        loadGoalsFromFile();
+        setLocationRelativeTo(null);
         updateGoalsTable();
     }
     
     public static ArrayList<Goal> getGoals() {
-        
         return goals;
+    }
+
+    private void loadGoalsFromFile() {
+        goals.clear();
+        File file = new File(fileName);
+        if (!file.exists()) {
+            return;
+        }
+        try (BufferedReader reader = new BufferedReader(new FileReader(fileName))) {
+            String line;
+            while ((line = reader.readLine()) != null) {
+                String[] parts = line.split("\\|", -1);
+                if (parts.length == 3) {
+                    Goal goal = new Goal(parts[0], parts[1], parts[2]);
+                    goals.add(goal);
+                }
+            }
+
+        } catch (IOException e) {
+            javax.swing.JOptionPane.showMessageDialog(this,
+                    "Error loading goals: " + e.getMessage());
+        }
+    }
+    
+    
+    
+private void saveGoalsToFile() {
+    try (BufferedWriter writer = new BufferedWriter(new FileWriter(fileName))) {
+        for (Goal goal : goals) {
+            writer.write(goal.getGoalName() + "|" + goal.getDailyTarget() + "|" +goal.getDeadline());
+            writer.newLine();
+        }
+    } catch (IOException e) {
+        javax.swing.JOptionPane.showMessageDialog(this,
+                "Error saving goals: " + e.getMessage());
+    }
 }
+
     
 
     /**
@@ -53,6 +99,7 @@ public class SetGoalsForm extends javax.swing.JFrame {
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
+        buttonGroup1 = new javax.swing.ButtonGroup();
         jLabel1 = new javax.swing.JLabel();
         btnSaveGoal = new javax.swing.JButton();
         jButton2 = new javax.swing.JButton();
@@ -267,33 +314,26 @@ public class SetGoalsForm extends javax.swing.JFrame {
 
     private void btnSaveGoalActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSaveGoalActionPerformed
         // TODO add your handling code here:private void btnSaveGoalActionPerformed(java.awt.event.ActionEvent evt) {                                            
-    String goalName = txtGoalName.getText().trim();
-    String dailyTarget = txtDailyTarget.getText().trim();
-    String deadline = txtDeadline.getText().trim();
+        String goalName = txtGoalName.getText().trim();
+        String dailyTarget = txtDailyTarget.getText().trim();
+        String deadline = txtDeadline.getText().trim();
 
-    // Check if fields are empty
+
     if (goalName.isEmpty() || dailyTarget.isEmpty() || deadline.isEmpty()) {
 
-        javax.swing.JOptionPane.showMessageDialog(this,
-            "Please fill in all fields.",
-            "Missing Information",
+        javax.swing.JOptionPane.showMessageDialog(this, "Please fill in all fields.","Missing Information",
             javax.swing.JOptionPane.WARNING_MESSAGE);
-
     } else {
 
-        // Create a new Goal object
+        
         Goal newGoal = new Goal(goalName, dailyTarget, deadline);
 
         // Add the goal to the ArrayList
         goals.add(newGoal);
+        saveGoalsToFile();
         updateGoalsTable();
 
-        javax.swing.JOptionPane.showMessageDialog(this,
-            "Goal saved successfully!",
-            "Success",
-            javax.swing.JOptionPane.INFORMATION_MESSAGE);
-
-        // Clear the fields
+        javax.swing.JOptionPane.showMessageDialog(this, "Goal saved successfully!","Success",javax.swing.JOptionPane.INFORMATION_MESSAGE);
         txtGoalName.setText("");
         txtDailyTarget.setText("");
         txtDeadline.setText("");
@@ -307,53 +347,52 @@ public class SetGoalsForm extends javax.swing.JFrame {
 
     private void jButton2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton2ActionPerformed
         // TODO add your handling code here:
-        wellnessgoalsmenu menu = new wellnessgoalsmenu();
-        menu.setVisible(true);
-
-    this.dispose();
+            wellnessgoalsmenu menu = new wellnessgoalsmenu();
+            menu.setVisible(true);
+            this.dispose();
     }//GEN-LAST:event_jButton2ActionPerformed
 
     private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
         // TODO add your handling code here:
-        int selectedRow = jTable1.getSelectedRow();
-        if (selectedRow == -1) {
-            javax.swing.JOptionPane.showMessageDialog(this,"Please select a goal to delete.");
-    return;
-}
-
-        int modelRow = jTable1.convertRowIndexToModel(selectedRow);
-        Goal selectedGoal = displayedGoals.get(modelRow);   
-        goals.remove(selectedGoal);
-        updateGoalsTable();
+            int selectedRow = jTable1.getSelectedRow();
+            if (selectedRow == -1) {
+                javax.swing.JOptionPane.showMessageDialog(this,"Please select a goal to delete.");
+        return;
+    }
+            int modelRow = jTable1.convertRowIndexToModel(selectedRow);
+            Goal selectedGoal = displayedGoals.get(modelRow);   
+            goals.remove(selectedGoal);
+            saveGoalsToFile();
+            updateGoalsTable();
 
     }//GEN-LAST:event_jButton1ActionPerformed
 
     private void jButton3ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton3ActionPerformed
         // TODO add your handling code here:
-        txtGoalName.setText("");
-        txtDailyTarget.setText("");
-        txtDeadline.setText("");
+            txtGoalName.setText("");
+            txtDailyTarget.setText("");
+            txtDeadline.setText("");
 
     }//GEN-LAST:event_jButton3ActionPerformed
 
     private void btnSearchGoalActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSearchGoalActionPerformed
         // TODO add your handling code here:private void btnSearchGoalActionPerformed(java.awt.event.ActionEvent evt) {
-    String searchText = txtSearchGoal.getText().trim().toLowerCase();
-    DefaultTableModel model =
-        (DefaultTableModel) jTable1.getModel();
-    model.setRowCount(0);
-    displayedGoals.clear();
-    for (Goal goal : goals) {
-        if (goal.getGoalName().toLowerCase().contains(searchText)) {
-            displayedGoals.add(goal);
-            model.addRow(new Object[]{
-                goal.getGoalName(),
-                goal.getDailyTarget(),
-                goal.getDeadline(),
-                "In Progress"
-            });
+        
+            String searchText = txtSearchGoal.getText().trim().toLowerCase();
+            DefaultTableModel model =(DefaultTableModel) jTable1.getModel();
+            model.setRowCount(0);
+            displayedGoals.clear();
+            for (Goal goal : goals) {
+                if (goal.getGoalName().toLowerCase().contains(searchText)) {
+                    displayedGoals.add(goal);
+                    model.addRow(new Object[]{
+                        goal.getGoalName(),
+                        goal.getDailyTarget(),
+                        goal.getDeadline(),
+                        "In Progress"
+                    });
+                }
         }
-}
 
        
     
@@ -396,6 +435,7 @@ public class SetGoalsForm extends javax.swing.JFrame {
     private javax.swing.JButton btnSaveGoal;
     private javax.swing.JButton btnSearchGoal;
     private javax.swing.JButton btnShowAll;
+    private javax.swing.ButtonGroup buttonGroup1;
     private javax.swing.JButton jButton1;
     private javax.swing.JButton jButton2;
     private javax.swing.JButton jButton3;
