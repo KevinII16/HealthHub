@@ -4,13 +4,26 @@
  */
 package medication;
 
+import javax.swing.JOptionPane;
+import javax.swing.table.DefaultTableModel;
+
 /**
  *
- * @author karle
+ * @author Rostyslav Kuznets
  */
 public class ScheduleForm extends javax.swing.JFrame {
 
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(ScheduleForm.class.getName());
+
+    MedicationManager manager = MedicationManager.getInstance();
+
+    private void displaySchedules() {
+        DefaultTableModel model = (DefaultTableModel) tblSchedules.getModel();
+        model.setRowCount(0);
+        for (MedicationSchedule s : manager.getSchedules()) {
+            model.addRow(new Object[]{s.getMedicationName(), s.getTimesPerDay(), s.getDoseTimes(), s.getStartDate(), s.getEndDate()});
+        }
+    }
 
     /**
      * Creates new form ScheduleForm
@@ -18,6 +31,13 @@ public class ScheduleForm extends javax.swing.JFrame {
     public ScheduleForm() {
         initComponents();
         setLocationRelativeTo(null);
+
+        //fill the medication with the saved medications
+        cmbMedication.removeAllItems();
+        for (Medication m : manager.getMedications()) {
+            cmbMedication.addItem(m.getName());
+        }
+        displaySchedules();
     }
 
     /**
@@ -29,8 +49,6 @@ public class ScheduleForm extends javax.swing.JFrame {
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
-        jScrollPane1 = new javax.swing.JScrollPane();
-        jTable1 = new javax.swing.JTable();
         lblTitle = new javax.swing.JLabel();
         pnlSchedule = new javax.swing.JPanel();
         lblMedication = new javax.swing.JLabel();
@@ -43,28 +61,15 @@ public class ScheduleForm extends javax.swing.JFrame {
         spnTimesPerDay = new javax.swing.JSpinner();
         txtStartDate = new javax.swing.JTextField();
         txtEndDate = new javax.swing.JTextField();
-        tnSave = new javax.swing.JButton();
+        btnSave = new javax.swing.JButton();
         btnClear = new javax.swing.JButton();
         pnlSchedules = new javax.swing.JPanel();
         jScrollPane2 = new javax.swing.JScrollPane();
-        tblschedules = new javax.swing.JTable();
+        tblSchedules = new javax.swing.JTable();
         btnDelete = new javax.swing.JButton();
         lblNewSchedule = new javax.swing.JLabel();
         lblCurrentSchedules = new javax.swing.JLabel();
         btnBack = new javax.swing.JButton();
-
-        jTable1.setModel(new javax.swing.table.DefaultTableModel(
-            new Object [][] {
-                {null, null, null, null},
-                {null, null, null, null},
-                {null, null, null, null},
-                {null, null, null, null}
-            },
-            new String [] {
-                "Title 1", "Title 2", "Title 3", "Title 4"
-            }
-        ));
-        jScrollPane1.setViewportView(jTable1);
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
 
@@ -103,7 +108,12 @@ public class ScheduleForm extends javax.swing.JFrame {
             }
         });
 
-        tnSave.setText("Save Schedule");
+        btnSave.setText("Save Schedule");
+        btnSave.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnSaveActionPerformed(evt);
+            }
+        });
 
         btnClear.setText("Clear");
         btnClear.addActionListener(new java.awt.event.ActionListener() {
@@ -135,7 +145,7 @@ public class ScheduleForm extends javax.swing.JFrame {
                             .addComponent(txtEndDate, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)))
                     .addGroup(pnlScheduleLayout.createSequentialGroup()
                         .addGap(89, 89, 89)
-                        .addComponent(tnSave)
+                        .addComponent(btnSave)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                         .addComponent(btnClear)))
                 .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
@@ -168,7 +178,7 @@ public class ScheduleForm extends javax.swing.JFrame {
                     .addComponent(txtEndDate, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addGroup(pnlScheduleLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(tnSave)
+                    .addComponent(btnSave)
                     .addComponent(btnClear))
                 .addContainerGap(9, Short.MAX_VALUE))
         );
@@ -177,7 +187,7 @@ public class ScheduleForm extends javax.swing.JFrame {
 
         pnlSchedules.setBorder(javax.swing.BorderFactory.createTitledBorder(""));
 
-        tblschedules.setModel(new javax.swing.table.DefaultTableModel(
+        tblSchedules.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
                 {"Amoxicillin", "3", "08:00, 14:00, 20:00", "01/11/2026", "08/11/2026"}
             },
@@ -185,9 +195,14 @@ public class ScheduleForm extends javax.swing.JFrame {
                 "Medication", "Per Day", "Times", "Start", "End"
             }
         ));
-        jScrollPane2.setViewportView(tblschedules);
+        jScrollPane2.setViewportView(tblSchedules);
 
         btnDelete.setText("Delete Selected");
+        btnDelete.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnDeleteActionPerformed(evt);
+            }
+        });
 
         javax.swing.GroupLayout pnlSchedulesLayout = new javax.swing.GroupLayout(pnlSchedules);
         pnlSchedules.setLayout(pnlSchedulesLayout);
@@ -290,6 +305,34 @@ public class ScheduleForm extends javax.swing.JFrame {
         txtEndDate.setText("");
     }//GEN-LAST:event_btnClearActionPerformed
 
+    private void btnSaveActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSaveActionPerformed
+        if (cmbMedication.getSelectedItem() == null) {
+            JOptionPane.showMessageDialog(this, "Add a medication first.");
+            return;
+        }
+
+        MedicationSchedule s = new MedicationSchedule();
+        s.setMedicationName(cmbMedication.getSelectedItem().toString());
+        s.setTimesPerDay((Integer) spnTimesPerDay.getValue());
+        s.setDoseTimes(txtDoseTimes.getText());
+        s.setStartDate(txtStartDate.getText());
+        s.setEndDate(txtEndDate.getText());
+        manager.addSchedule(s);
+
+        JOptionPane.showMessageDialog(this, "Schedule saved.");
+        displaySchedules();
+    }//GEN-LAST:event_btnSaveActionPerformed
+
+    private void btnDeleteActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnDeleteActionPerformed
+        int row = tblSchedules.getSelectedRow();
+        if (row == -1) {
+            JOptionPane.showMessageDialog(this, "Select a schedule first.");
+            return;
+        }
+        manager.deleteSchedule(row);
+        displaySchedules();
+    }//GEN-LAST:event_btnDeleteActionPerformed
+
     /**
      * @param args the command line arguments
      */
@@ -319,10 +362,9 @@ public class ScheduleForm extends javax.swing.JFrame {
     private javax.swing.JButton btnBack;
     private javax.swing.JButton btnClear;
     private javax.swing.JButton btnDelete;
+    private javax.swing.JButton btnSave;
     private javax.swing.JComboBox<String> cmbMedication;
-    private javax.swing.JScrollPane jScrollPane1;
     private javax.swing.JScrollPane jScrollPane2;
-    private javax.swing.JTable jTable1;
     private javax.swing.JLabel lblCurrentSchedules;
     private javax.swing.JLabel lblDoseTimes;
     private javax.swing.JLabel lblEndDate;
@@ -334,8 +376,7 @@ public class ScheduleForm extends javax.swing.JFrame {
     private javax.swing.JPanel pnlSchedule;
     private javax.swing.JPanel pnlSchedules;
     private javax.swing.JSpinner spnTimesPerDay;
-    private javax.swing.JTable tblschedules;
-    private javax.swing.JButton tnSave;
+    private javax.swing.JTable tblSchedules;
     private javax.swing.JTextField txtDoseTimes;
     private javax.swing.JTextField txtEndDate;
     private javax.swing.JTextField txtStartDate;
