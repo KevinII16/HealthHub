@@ -5,14 +5,23 @@
 package WellnessGoals;
 import java.util.ArrayList;
 import javax.swing.JOptionPane;
+import javax.swing.table.DefaultTableModel;
+import java.io.BufferedReader;
+import java.io.BufferedWriter;
+import java.io.FileReader;
+import java.io.FileWriter;
+import java.io.IOException;
 
 /**
  *
- * @author kevinalabi
+ * @author Kevin Alabi
  */
 public class LogHabitsForm extends javax.swing.JFrame {
-    private ArrayList<Habit> habits = new ArrayList<>();
-    
+    private static final ArrayList<Habit> habits = new ArrayList<>();
+    private ArrayList<Habit> displayedHabits = new ArrayList<>();
+    private final String fileName = "habits.txt";
+
+
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(LogHabitsForm.class.getName());
 
     /**
@@ -20,7 +29,66 @@ public class LogHabitsForm extends javax.swing.JFrame {
      */
     public LogHabitsForm() {
         initComponents();
+        loadHabitsFromFile();
+        setLocationRelativeTo(null);
+        updateHabitsTable();
+}
+    public static ArrayList<Habit> getHabits() {
+        return habits;
+}
+
+
+    private void updateHabitsTable() {
+
+        DefaultTableModel model =(DefaultTableModel) tblHabits.getModel();
+        model.setRowCount(0);
+        displayedHabits.clear();
+        for (Habit habit : habits) {
+            displayedHabits.add(habit);
+            model.addRow(new Object[]{
+                habit.getHabitName(),
+                habit.getDate(),
+                habit.getDuration(),
+                habit.getNotes()
+            });
+        }
     }
+private void saveHabitsToFile() {
+    try (BufferedWriter writer = new BufferedWriter(new FileWriter(fileName))) {
+        for (Habit habit : habits) {
+            writer.write(habit.getHabitName() + "|" + habit.getDate() + "|" +  habit.getDuration() + "|" + habit.getNotes());
+            writer.newLine();
+        }
+    } catch (IOException e) {
+        JOptionPane.showMessageDialog(this, "Error saving habits: " + e.getMessage());
+    }
+}
+private void loadHabitsFromFile() {
+    habits.clear();
+    java.io.File file = new java.io.File(fileName);
+    if (!file.exists()) {
+        return;
+    }
+    try (BufferedReader reader = new BufferedReader(new FileReader(fileName))) {
+        String line;
+        while ((line = reader.readLine()) != null) {
+            String[] parts = line.split("\\|", -1);
+            if (parts.length == 4) {
+                Habit habit = new Habit(
+                    parts[0],
+                    parts[1],
+                    parts[2],
+                    parts[3]
+                );
+                habits.add(habit);
+            }
+        }
+    } catch (IOException e) {
+        JOptionPane.showMessageDialog(this,
+                "Error loading habits: " + e.getMessage());
+    }
+}
+
 
     /**
      * This method is called from within the constructor to initialize the form.
@@ -32,31 +100,52 @@ public class LogHabitsForm extends javax.swing.JFrame {
     private void initComponents() {
 
         jTextField4 = new javax.swing.JTextField();
-        jLabel1 = new javax.swing.JLabel();
-        jLabel2 = new javax.swing.JLabel();
-        jLabel3 = new javax.swing.JLabel();
-        jLabel4 = new javax.swing.JLabel();
-        jLabel5 = new javax.swing.JLabel();
+        pnlMyHabits = new javax.swing.JPanel();
+        jPanel1 = new javax.swing.JPanel();
+        lblHabitName = new javax.swing.JLabel();
+        lblDate = new javax.swing.JLabel();
+        lblDuration = new javax.swing.JLabel();
+        lblNotes = new javax.swing.JLabel();
+        txtNotes = new javax.swing.JTextField();
         txtHabitName = new javax.swing.JTextField();
         txtDate = new javax.swing.JTextField();
         txtDuration = new javax.swing.JTextField();
-        txtNotes = new javax.swing.JTextField();
         btnSaveHabit = new javax.swing.JButton();
         btnBack = new javax.swing.JButton();
+        jPanel2 = new javax.swing.JPanel();
+        lblSearchHabit = new javax.swing.JLabel();
+        txtSearchHabit = new javax.swing.JTextField();
+        btnSearchHabit = new javax.swing.JButton();
+        btnShowAll = new javax.swing.JButton();
+        jScrollPane1 = new javax.swing.JScrollPane();
+        tblHabits = new javax.swing.JTable();
+        btnDeleteHabit = new javax.swing.JButton();
+        lblLogHabit = new javax.swing.JLabel();
 
         jTextField4.setText("jTextField4");
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
 
-        jLabel1.setText("HealthHub | Log Daily Habits");
+        javax.swing.GroupLayout pnlMyHabitsLayout = new javax.swing.GroupLayout(pnlMyHabits);
+        pnlMyHabits.setLayout(pnlMyHabitsLayout);
+        pnlMyHabitsLayout.setHorizontalGroup(
+            pnlMyHabitsLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGap(0, 90, Short.MAX_VALUE)
+        );
+        pnlMyHabitsLayout.setVerticalGroup(
+            pnlMyHabitsLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGap(0, 272, Short.MAX_VALUE)
+        );
 
-        jLabel2.setText("Habit name");
+        lblHabitName.setText("Habit name;");
 
-        jLabel3.setText("Date");
+        lblDate.setText("Date");
 
-        jLabel4.setText("Duration/Amount");
+        lblDuration.setText("Duration/Amount");
 
-        jLabel5.setText("Notes");
+        lblNotes.setText("Notes");
+
+        txtNotes.setText("Enter notes");
 
         txtHabitName.setText("Enter Habit Name");
         txtHabitName.addActionListener(new java.awt.event.ActionListener() {
@@ -66,17 +155,15 @@ public class LogHabitsForm extends javax.swing.JFrame {
         });
 
         txtDate.setText("DD/MM/YYYY");
-
-        txtDuration.setText("e.g 30 minutes");
-
-        txtNotes.setText("Enter addition notes");
-        txtNotes.addActionListener(new java.awt.event.ActionListener() {
+        txtDate.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
-                txtNotesActionPerformed(evt);
+                txtDateActionPerformed(evt);
             }
         });
 
-        btnSaveHabit.setText("Save Habit");
+        txtDuration.setText("E.G 30 minutes");
+
+        btnSaveHabit.setText("Save");
         btnSaveHabit.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 btnSaveHabitActionPerformed(evt);
@@ -90,6 +177,130 @@ public class LogHabitsForm extends javax.swing.JFrame {
             }
         });
 
+        javax.swing.GroupLayout jPanel1Layout = new javax.swing.GroupLayout(jPanel1);
+        jPanel1.setLayout(jPanel1Layout);
+        jPanel1Layout.setHorizontalGroup(
+            jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(jPanel1Layout.createSequentialGroup()
+                .addGap(26, 26, 26)
+                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(lblNotes)
+                    .addComponent(lblDuration)
+                    .addComponent(lblDate)
+                    .addComponent(lblHabitName)
+                    .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
+                        .addComponent(txtDuration, javax.swing.GroupLayout.Alignment.LEADING)
+                        .addComponent(txtDate, javax.swing.GroupLayout.Alignment.LEADING)
+                        .addComponent(txtHabitName, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.DEFAULT_SIZE, 191, Short.MAX_VALUE))
+                    .addGroup(jPanel1Layout.createSequentialGroup()
+                        .addGap(6, 6, 6)
+                        .addComponent(btnSaveHabit)
+                        .addGap(63, 63, 63)
+                        .addComponent(btnBack))
+                    .addComponent(txtNotes, javax.swing.GroupLayout.PREFERRED_SIZE, 241, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addContainerGap(59, Short.MAX_VALUE))
+        );
+        jPanel1Layout.setVerticalGroup(
+            jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(jPanel1Layout.createSequentialGroup()
+                .addGap(23, 23, 23)
+                .addComponent(lblHabitName)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(txtHabitName, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addComponent(lblDate)
+                .addGap(4, 4, 4)
+                .addComponent(txtDate, javax.swing.GroupLayout.PREFERRED_SIZE, 23, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(lblDuration)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(txtDuration, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 11, Short.MAX_VALUE)
+                .addComponent(lblNotes)
+                .addGap(18, 18, 18)
+                .addComponent(txtNotes, javax.swing.GroupLayout.DEFAULT_SIZE, 67, Short.MAX_VALUE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(btnSaveHabit)
+                    .addComponent(btnBack))
+                .addGap(15, 15, 15))
+        );
+
+        lblSearchHabit.setText("Search by Habit");
+
+        btnSearchHabit.setText("Search");
+        btnSearchHabit.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnSearchHabitActionPerformed(evt);
+            }
+        });
+
+        btnShowAll.setText("Show all");
+        btnShowAll.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnShowAllActionPerformed(evt);
+            }
+        });
+
+        tblHabits.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+                {null, null, null, null},
+                {null, null, null, null},
+                {null, null, null, null},
+                {null, null, null, null}
+            },
+            new String [] {
+                "Habit Name", "Date", "Duration", "Notes"
+            }
+        ));
+        jScrollPane1.setViewportView(tblHabits);
+
+        btnDeleteHabit.setText("Delete");
+        btnDeleteHabit.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnDeleteHabitActionPerformed(evt);
+            }
+        });
+
+        javax.swing.GroupLayout jPanel2Layout = new javax.swing.GroupLayout(jPanel2);
+        jPanel2.setLayout(jPanel2Layout);
+        jPanel2Layout.setHorizontalGroup(
+            jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(jPanel2Layout.createSequentialGroup()
+                .addGap(17, 17, 17)
+                .addComponent(lblSearchHabit)
+                .addGap(18, 18, 18)
+                .addComponent(txtSearchHabit, javax.swing.GroupLayout.PREFERRED_SIZE, 145, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(18, 18, 18)
+                .addComponent(btnSearchHabit)
+                .addGap(18, 18, 18)
+                .addComponent(btnShowAll)
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel2Layout.createSequentialGroup()
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 361, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnDeleteHabit))
+                .addContainerGap())
+        );
+        jPanel2Layout.setVerticalGroup(
+            jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(jPanel2Layout.createSequentialGroup()
+                .addGap(11, 11, 11)
+                .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(lblSearchHabit)
+                    .addComponent(txtSearchHabit, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnSearchHabit)
+                    .addComponent(btnShowAll))
+                .addGap(18, 18, 18)
+                .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 259, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addComponent(btnDeleteHabit)
+                .addContainerGap(25, Short.MAX_VALUE))
+        );
+
+        lblLogHabit.setText("MyHabits");
+
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
         layout.setHorizontalGroup(
@@ -97,57 +308,43 @@ public class LogHabitsForm extends javax.swing.JFrame {
             .addGroup(layout.createSequentialGroup()
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addGroup(layout.createSequentialGroup()
-                        .addGap(110, 110, 110)
-                        .addComponent(jLabel1))
+                        .addGap(37, 37, 37)
+                        .addComponent(jPanel1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(18, 18, 18)
+                        .addComponent(jPanel2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                        .addComponent(pnlMyHabits, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                     .addGroup(layout.createSequentialGroup()
-                        .addGap(91, 91, 91)
-                        .addComponent(btnSaveHabit)
-                        .addGap(40, 40, 40)
-                        .addComponent(btnBack))
-                    .addGroup(layout.createSequentialGroup()
-                        .addGap(23, 23, 23)
-                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addComponent(jLabel2)
-                            .addComponent(jLabel4)
-                            .addComponent(jLabel5)
-                            .addComponent(jLabel3)
-                            .addComponent(txtHabitName)
-                            .addComponent(txtDate)
-                            .addComponent(txtDuration)
-                            .addComponent(txtNotes))
-                        .addGap(34, 34, 34)))
-                .addGap(103, 103, 103))
+                        .addGap(334, 334, 334)
+                        .addComponent(lblLogHabit)))
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
-                .addGap(20, 20, 20)
-                .addComponent(jLabel1)
-                .addGap(27, 27, 27)
-                .addComponent(jLabel2)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(txtHabitName, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(14, 14, 14)
-                .addComponent(jLabel3)
-                .addGap(5, 5, 5)
-                .addComponent(txtDate, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(jLabel4)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(txtDuration, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(3, 3, 3)
-                .addComponent(jLabel5)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(txtNotes, javax.swing.GroupLayout.PREFERRED_SIZE, 78, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 38, Short.MAX_VALUE)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(btnSaveHabit)
-                    .addComponent(btnBack))
-                .addGap(28, 28, 28))
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(layout.createSequentialGroup()
+                        .addGap(189, 189, 189)
+                        .addComponent(pnlMyHabits, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addGroup(layout.createSequentialGroup()
+                        .addGap(11, 11, 11)
+                        .addComponent(lblLogHabit)
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addGroup(layout.createSequentialGroup()
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                                .addComponent(jPanel1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                .addComponent(jPanel2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)))))
+                .addContainerGap(40, Short.MAX_VALUE))
         );
 
         pack();
     }// </editor-fold>//GEN-END:initComponents
+
+    private void txtDateActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtDateActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_txtDateActionPerformed
 
     private void txtHabitNameActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtHabitNameActionPerformed
         // TODO add your handling code here:
@@ -155,38 +352,81 @@ public class LogHabitsForm extends javax.swing.JFrame {
 
     private void btnSaveHabitActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSaveHabitActionPerformed
         // TODO add your handling code here:
-        
         String habitName = txtHabitName.getText().trim();
         String date = txtDate.getText().trim();
         String duration = txtDuration.getText().trim();
         String notes = txtNotes.getText().trim();
-
-        // Check that the required fields are filled i
         if (habitName.isEmpty() || date.isEmpty() || duration.isEmpty()) {
             JOptionPane.showMessageDialog(this,"Please fill in the habit name, date and duration.");
-            return;
+        return;
+}
+        if (!date.matches("\\d{2}/\\d{2}/\\d{4}")) {
+            JOptionPane.showMessageDialog(this,"Please enter the date in DD/MM/YYYY format.");
+        return;
+}
+        Habit newHabit = new Habit(habitName, date, duration, notes);
+        habits.add(newHabit);
+        saveHabitsToFile();
+        updateHabitsTable();
+        JOptionPane.showMessageDialog(this, "Habit saved successfully!\n"+ getActivityDescription(newHabit));
+        clearHabitFields();
+    }//GEN-LAST:event_btnSaveHabitActionPerformed
+    private String getActivityDescription(WellnessActivity activity) {
+    return activity.getActivityType() + ": "
+            + activity.getActivityName();
+}
+    private void btnSearchHabitActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSearchHabitActionPerformed
+        // TODO add your handling code here:
+        String searchText = txtSearchHabit.getText().trim().toLowerCase();
+        DefaultTableModel model =(DefaultTableModel) tblHabits.getModel();
+        model.setRowCount(0);
+        displayedHabits.clear();
+        for (Habit habit : habits) {
+            if (habit.getHabitName().toLowerCase().contains(searchText)) {
+                displayedHabits.add(habit);
+                model.addRow(new Object[]{
+                    habit.getHabitName(),
+                    habit.getDate(),
+                    habit.getDuration(),
+                    habit.getNotes()
+                });
+            }
         }
 
-        // Create a new Habit object
-        Habit newHabit = new Habit(habitName, date, duration, notes);
+        if (displayedHabits.isEmpty()) {
+            JOptionPane.showMessageDialog(this,
+                    "No matching habits found.");
+        }
+    }//GEN-LAST:event_btnSearchHabitActionPerformed
 
-        // Add the habit to the ArrayList
-        habits.add(newHabit);
-
-        JOptionPane.showMessageDialog(this,
-                "Habit saved successfully!");
-
-        // Clear the input fields
-        txtHabitName.setText("");
-        txtDate.setText("");
-        txtDuration.setText("");
-        txtNotes.setText("");
-
-    }//GEN-LAST:event_btnSaveHabitActionPerformed
-
-    private void txtNotesActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtNotesActionPerformed
+    private void btnShowAllActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnShowAllActionPerformed
         // TODO add your handling code here:
-    }//GEN-LAST:event_txtNotesActionPerformed
+        updateHabitsTable();
+        txtSearchHabit.setText("");
+
+    }//GEN-LAST:event_btnShowAllActionPerformed
+
+    private void btnDeleteHabitActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnDeleteHabitActionPerformed
+        // TODO add your handling code here:
+        int selectedRow = tblHabits.getSelectedRow();
+        if (selectedRow == -1) {
+            JOptionPane.showMessageDialog(this,
+                    "Please select a habit to delete.");
+            return;
+        }
+        int modelRow = tblHabits.convertRowIndexToModel(selectedRow);
+        Habit selectedHabit = displayedHabits.get(modelRow);
+        int confirm = JOptionPane.showConfirmDialog(
+                this,"Are you sure you want to delete this habit?", "Confirm Deletion",
+                JOptionPane.YES_NO_OPTION
+        );
+        if (confirm == JOptionPane.YES_OPTION) {
+            habits.remove(selectedHabit);
+            saveHabitsToFile();
+            updateHabitsTable();
+            JOptionPane.showMessageDialog(this,"Habit deleted successfully!");
+        }
+    }//GEN-LAST:event_btnDeleteHabitActionPerformed
 
     private void btnBackActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnBackActionPerformed
         // TODO add your handling code here:
@@ -194,7 +434,12 @@ public class LogHabitsForm extends javax.swing.JFrame {
         menu.setVisible(true);
         this.dispose();
     }//GEN-LAST:event_btnBackActionPerformed
-
+    private void clearHabitFields() {
+    txtHabitName.setText("");
+    txtDate.setText("");
+    txtDuration.setText("");
+    txtNotes.setText("");
+    }
     /**
      * @param args the command line arguments
      */
@@ -202,7 +447,7 @@ public class LogHabitsForm extends javax.swing.JFrame {
         /* Set the Nimbus look and feel */
         //<editor-fold defaultstate="collapsed" desc=" Look and feel setting code (optional) ">
         /* If Nimbus (introduced in Java SE 6) is not available, stay with the default look and feel.
-         * For details see http://download.oracle.com/javase/tutorial/uiswing/lookandfeel/plaf.html 
+         * For details see http://download.oracle.com/javase/tutorial/uiswing/lookandfeel/plaf.html
          */
         try {
             for (javax.swing.UIManager.LookAndFeelInfo info : javax.swing.UIManager.getInstalledLookAndFeels()) {
@@ -222,16 +467,26 @@ public class LogHabitsForm extends javax.swing.JFrame {
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnBack;
+    private javax.swing.JButton btnDeleteHabit;
     private javax.swing.JButton btnSaveHabit;
-    private javax.swing.JLabel jLabel1;
-    private javax.swing.JLabel jLabel2;
-    private javax.swing.JLabel jLabel3;
-    private javax.swing.JLabel jLabel4;
-    private javax.swing.JLabel jLabel5;
+    private javax.swing.JButton btnSearchHabit;
+    private javax.swing.JButton btnShowAll;
+    private javax.swing.JPanel jPanel1;
+    private javax.swing.JPanel jPanel2;
+    private javax.swing.JScrollPane jScrollPane1;
     private javax.swing.JTextField jTextField4;
+    private javax.swing.JLabel lblDate;
+    private javax.swing.JLabel lblDuration;
+    private javax.swing.JLabel lblHabitName;
+    private javax.swing.JLabel lblLogHabit;
+    private javax.swing.JLabel lblNotes;
+    private javax.swing.JLabel lblSearchHabit;
+    private javax.swing.JPanel pnlMyHabits;
+    private javax.swing.JTable tblHabits;
     private javax.swing.JTextField txtDate;
     private javax.swing.JTextField txtDuration;
     private javax.swing.JTextField txtHabitName;
     private javax.swing.JTextField txtNotes;
+    private javax.swing.JTextField txtSearchHabit;
     // End of variables declaration//GEN-END:variables
 }

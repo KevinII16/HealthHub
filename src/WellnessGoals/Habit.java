@@ -3,39 +3,31 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
 package WellnessGoals;
+import healthTracking.Trackable;
 
 /**
  *
- * @author kevinalabi
+ * @author Kevin Alabi
  */
-public class Habit {
-    private String habitName;
-    private String date;
-    private String duration;
-    private String notes;
-    
-    public Habit(String habitName, String date, String duration, String notes) {
-        this.habitName = habitName;
-        this.date = date;
-        this.duration = duration;
-        this.notes = notes;
+public class Habit extends WellnessActivity implements Trackable {
+
+    public Habit(String habitName, String date,
+                 String duration, String notes) {
+        super(habitName, date, duration, notes);
     }
 
     public String getHabitName() {
-        return habitName;
+        return getActivityName();
     }
 
-    public String getDate() {
-        return date;
+    @Override
+    public String getActivityType() {
+        return "Habit";
     }
 
-    public String getDuration() {
-        return duration;
-    }
-
-    public String getNotes() {
-        return notes;
+    @Override
+    public String getSummary() {
+        return getHabitName() + " - " + getDuration()
+                + " on " + getDate();
     }
 }
-
-    
