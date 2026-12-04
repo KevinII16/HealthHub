@@ -12,17 +12,26 @@ import java.io.ObjectOutputStream;
 import java.util.ArrayList;
 
 /**
+ * Manager class responsible for storing HealthRecord objects in an ArrayList
  * @author Savio Miano
  */
 public class HealthTracker {
     private ArrayList<HealthRecord> records;
     private final String fileName = "healthRecords.dat";
-
+    
+    /**
+     * Starts the list and loads previously saved records from disk if any.
+     */
+    
     public HealthTracker() {
         records = new ArrayList<>();
         loadFromFile();
     }
-
+    
+    /**
+     * Finds the highest existing record ID and returns the next one.
+     */
+    
     public int getNextId() {
         int max = 0;
         for (int i = 0; i < records.size(); i++) {
@@ -32,12 +41,20 @@ public class HealthTracker {
         }
         return max + 1;
     }
-
+    
+    /**
+     * Adds a new record to the ArrayList and saves to the file.
+     */
+    
     public void addRecord(HealthRecord record) {
         records.add(record);
         saveToFile();
     }
-
+    
+    /**
+     * Returns summaries for all stored records.
+     */
+    
     public String displayAll() {
         if (records.isEmpty()) {
             return "No records found.";
@@ -48,7 +65,11 @@ public class HealthTracker {
         }
         return result;
     }
-
+    
+    /**
+     * Searches the ArrayList for records matching the date.
+     */
+    
     public String searchByDate(String date) {
         String result = "";
         for (int i = 0; i < records.size(); i++) {
@@ -61,7 +82,11 @@ public class HealthTracker {
         }
         return result;
     }
-
+    
+    /**
+     * Deletes the record with the matching ID and saves the updated list to file.
+     */
+    
     public boolean deleteRecord(int id) {
         for (int i = 0; i < records.size(); i++) {
             if (records.get(i).getRecordId() == id) {
@@ -72,7 +97,11 @@ public class HealthTracker {
         }
         return false;
     }
-
+    
+    /**
+     * Writes the ArrayList of objects to a file.
+     */
+    
     public void saveToFile() {
         try {
             FileOutputStream fos = new FileOutputStream(fileName);
@@ -84,7 +113,11 @@ public class HealthTracker {
             System.out.println("Error saving file: " + e.getMessage());
         }
     }
-
+    
+    /**
+     * Reads the saved ArrayList back from the file when the tracker starts.
+     */
+    
     @SuppressWarnings("unchecked")
     public void loadFromFile() {
         try {

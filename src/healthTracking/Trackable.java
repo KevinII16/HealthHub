@@ -5,6 +5,7 @@
 package healthTracking;
 
 /**
+ * Interface defining a standard summary for trackable items.
  *
  * @author Savio Miano
  */

@@ -5,6 +5,7 @@
 package healthTracking;
 
 /**
+ * Subclass of HealthRecord used to store sleep duration and sleep quality.
  * @author Savio Miano
  */
 public class SleepRecord extends HealthRecord {

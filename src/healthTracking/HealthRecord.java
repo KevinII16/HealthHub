@@ -6,6 +6,7 @@ package healthTracking;
 import java.io.Serializable;
 
 /**
+ * Class for health tracking records.
  * @author Savio Miano
  */
 public class HealthRecord implements Trackable, Serializable {
@@ -43,6 +44,10 @@ public class HealthRecord implements Trackable, Serializable {
         this.notes = notes;
     }
 
+    /**
+     * Builds a summary string shared by all health records.
+     */
+    
     @Override
     public String getSummary() {
         return "ID: " + recordId + " | Date: " + date + " | Notes: " + notes;

@@ -5,7 +5,8 @@
 package healthTracking;
 
 /**
- *
+ * Subclass used to store vital signs such as weight,
+ * heart rate, and blood pressure.
  * @author Savio Miano
  */
 public class VitalsRecord extends HealthRecord {

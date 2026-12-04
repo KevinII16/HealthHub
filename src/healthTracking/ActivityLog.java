@@ -5,7 +5,7 @@
 package healthTracking;
 
 /**
- *
+ * Subclass of HealthRecord used to store physical activity details.
  * @author Savio Miano
  */
 public class ActivityLog extends HealthRecord {
