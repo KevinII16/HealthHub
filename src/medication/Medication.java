@@ -3,12 +3,12 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
 package medication;
-
+import java.io.Serializable;
 /**
  *
  * @author Rostyslav Kuznets
  */
-public abstract class Medication {
+public abstract class Medication implements Serializable {
     
     private String name;
     private double dosage;
@@ -63,7 +63,7 @@ public abstract class Medication {
     
     @Override
     public String toString(){
-        return "Medication: " + name + ", dosage: " + dosage + " " + unit + ", instructions: " + instructions;
+        return "Medication: " + name + ", dosage: " + dosage + " " + unit + ", type: " + getType() + ", instructions: " + instructions;
     }
     
 }

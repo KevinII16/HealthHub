@@ -4,22 +4,33 @@
  */
 package medication;
 
+import javax.swing.JOptionPane;
+import javax.swing.table.DefaultTableModel;
+
 /**
  *
  * @author Rostyslav Kuznets
- * 
+ *
  */
 public class AddMedicationForm extends javax.swing.JFrame {
 
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(AddMedicationForm.class.getName());
 
-    /**
-     * Creates new form AddMedicationForm
-     */
+    MedicationManager manager = MedicationManager.getInstance();
+
     public AddMedicationForm() {
         initComponents();
         setLocationRelativeTo(null);
         txtMaxDailyDose.setEnabled(false);
+        displayAll();
+    }
+
+    private void displayAll() {
+        DefaultTableModel model = (DefaultTableModel) tblMedications.getModel();
+        model.setRowCount(0); //clear the table first
+        for (Medication m : manager.getMedications()) {
+            model.addRow(new Object[]{m.getName(), m.getDosage() + " " + m.getUnit(), m.getType(), m.getInstructions()});
+        }
     }
 
     /**
@@ -93,6 +104,11 @@ public class AddMedicationForm extends javax.swing.JFrame {
         lblInstruc.setText("Instructions:");
 
         btnSave.setText("Save Medication");
+        btnSave.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnSaveActionPerformed(evt);
+            }
+        });
 
         btnClear.setText("Clear");
         btnClear.addActionListener(new java.awt.event.ActionListener() {
@@ -199,8 +215,18 @@ public class AddMedicationForm extends javax.swing.JFrame {
         pnlMedications.setBorder(javax.swing.BorderFactory.createTitledBorder(""));
 
         btnSearch.setText("Search");
+        btnSearch.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnSearchActionPerformed(evt);
+            }
+        });
 
         btnShowAll.setText("Show All");
+        btnShowAll.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnShowAllActionPerformed(evt);
+            }
+        });
 
         tblMedications.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
@@ -228,6 +254,11 @@ public class AddMedicationForm extends javax.swing.JFrame {
         jScrollPane1.setViewportView(tblMedications);
 
         btnDelete.setText("Delete Selected");
+        btnDelete.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnDeleteActionPerformed(evt);
+            }
+        });
 
         lblSearch.setText("Search by name:");
 
@@ -347,6 +378,83 @@ public class AddMedicationForm extends javax.swing.JFrame {
         cmbType.setSelectedIndex(0);
     }//GEN-LAST:event_btnClearActionPerformed
 
+    private void btnSaveActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSaveActionPerformed
+        String name = txtName.getText().trim();
+        String dosageText = txtDosage.getText().trim();
+
+        //check the required fields are filled in
+        if (name.isEmpty() || dosageText.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Please enter a name and dosage.");
+            return;
+        }
+
+        try {
+            double dosage = Double.parseDouble(dosageText);
+
+            if (cmbType.getSelectedIndex() == 0) {
+                //prescription medication
+                PrescriptionMedication p = new PrescriptionMedication();
+                p.setName(name);
+                p.setDosage(dosage);
+                p.setUnit(cmbUnit.getSelectedItem().toString());
+                p.setInstructions(txtInstructions.getText());
+                p.setPrescribedBy(txtPrescribedBy.getText());
+                p.setRefillDate(txtRefillDate.getText());
+                manager.addMedication(p);
+            } else {
+                OverTheCounterMedication o = new OverTheCounterMedication();
+                o.setName(name);
+                o.setDosage(dosage);
+                o.setUnit(cmbUnit.getSelectedItem().toString());
+                o.setInstructions(txtInstructions.getText());
+                o.setMaxDailyDose(Integer.parseInt(txtMaxDailyDose.getText().trim()));
+                manager.addMedication(o);
+            }
+
+            JOptionPane.showMessageDialog(this, name + " added.");
+            btnClearActionPerformed(null); //reset the form
+            displayAll();
+
+        } catch (NumberFormatException e) {
+            JOptionPane.showMessageDialog(this, "Dosage and max daily dose must be numbers.");
+        }
+    }//GEN-LAST:event_btnSaveActionPerformed
+
+    private void btnShowAllActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnShowAllActionPerformed
+        displayAll();
+    }//GEN-LAST:event_btnShowAllActionPerformed
+
+    private void btnSearchActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSearchActionPerformed
+        String name = txtSearch.getText().trim();
+        Medication m = manager.searchMedication(name);
+
+        if (m == null) {
+            JOptionPane.showMessageDialog(this, "No medication called " + name + " found.");
+        } else {
+            //show only the medication that was found
+            DefaultTableModel model = (DefaultTableModel) tblMedications.getModel();
+            model.setRowCount(0);
+            model.addRow(new Object[]{m.getName(), m.getDosage() + " " + m.getUnit(), m.getType(), m.getInstructions()});
+        }
+    }//GEN-LAST:event_btnSearchActionPerformed
+
+    private void btnDeleteActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnDeleteActionPerformed
+        int row = tblMedications.getSelectedRow();
+
+        if (row == -1) {
+            JOptionPane.showMessageDialog(this, "Select a medication in the table first.");
+            return;
+        }
+
+        String name = tblMedications.getValueAt(row, 0).toString();
+        int answer = JOptionPane.showConfirmDialog(this, "Delete " + name + "?", "Confirm", JOptionPane.YES_NO_OPTION);
+
+        if (answer == JOptionPane.YES_OPTION) {
+            manager.deleteMedication(name);
+            displayAll();
+        }
+    }//GEN-LAST:event_btnDeleteActionPerformed
+
     /**
      * @param args the command line arguments
      */
@@ -368,7 +476,7 @@ public class AddMedicationForm extends javax.swing.JFrame {
         }
         //</editor-fold>
 
-        /* Create and display the form */
+        /* Create and display the aform */
         java.awt.EventQueue.invokeLater(() -> new AddMedicationForm().setVisible(true));
     }
 
