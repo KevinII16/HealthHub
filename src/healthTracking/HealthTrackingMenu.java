@@ -60,6 +60,7 @@ public class HealthTrackingMenu extends javax.swing.JFrame {
         jButton3.addActionListener(this::jButton3ActionPerformed);
 
         jButton4.setText("Menu");
+        jButton4.setFocusPainted(false);
         jButton4.addActionListener(this::jButton4ActionPerformed);
 
         jButton5.setText("View All");

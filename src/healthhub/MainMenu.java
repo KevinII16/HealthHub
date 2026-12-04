@@ -44,6 +44,7 @@ public class MainMenu extends javax.swing.JFrame {
         lblSubtitle.setText("Supporting UN SDG 3: Good Health and Well-being.");
 
         btnHealthTracking.setText("Health Tracking");
+        btnHealthTracking.setFocusPainted(false);
         btnHealthTracking.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 btnHealthTrackingActionPerformed(evt);
